@@ -1,0 +1,109 @@
+using System.Collections;
+using UnityEngine;
+namespace RuneSmash {
+public partial class Diorama {
+    AudioSource speaker;
+    AudioClip cutSound, impactSound;
+    readonly System.Random pitchNoise=new System.Random(7);
+    public bool muted;
+
+    void SetupAudio(){
+        if(!FindAnyObjectByType<AudioListener>())cam.gameObject.AddComponent<AudioListener>();
+        speaker=gameObject.AddComponent<AudioSource>();
+        speaker.playOnAwake=false;
+        cutSound=Synthesize(true);
+        impactSound=Synthesize(false);
+        muted=PlayerPrefs.GetInt("mute",0)!=0;
+    }
+    void OnDestroy(){
+        ClearCraft();
+        if(toll)Destroy(toll);
+        if(aura)Destroy(aura);
+        if(dustPaint)Destroy(dustPaint);
+        if(rumble)Destroy(rumble);
+        if(wavePaint)Destroy(wavePaint);
+        if(shellPaint)Destroy(shellPaint);
+        if(firePaint)Destroy(firePaint);
+        if(crystalMesh)Destroy(crystalMesh);
+        if(sapphire)Destroy(sapphire);
+        foreach(var part in crystalQuarters)if(part)Destroy(part);
+        if(hillMesh)Destroy(hillMesh);
+        if(hillGround)Destroy(hillGround);
+        if(cutSound)Destroy(cutSound);
+        if(impactSound)Destroy(impactSound);
+    }
+    AudioClip Synthesize(bool slash){
+        const int rate=24000;
+        int n=(int)(rate*(slash?.33f:.25f));
+        var pcm=new float[n];
+        float tone=0,low=0;
+        for(int i=0;i<n;i++){
+            float time=(float)i/rate, x=(float)i/n;
+            float noise=(float)pitchNoise.NextDouble()*2-1;
+            low+=.23f*(noise-low);
+            float hz=slash?1900*Mathf.Exp(-x*7)+420:160*Mathf.Exp(-x*6)+56;
+            tone+=hz*2*Mathf.PI/rate;
+            float sample=slash? (noise-low)*.39f+.23f*Mathf.Sin(tone)+.13f*Mathf.Sin(13300*time)
+                             :low*.65f+.56f*Mathf.Sin(tone);
+            pcm[i]=sample*Mathf.Clamp01(i/42f)*Mathf.Exp(-x*(slash?5:6));
+        }
+        var clip=AudioClip.Create(slash?"Cut":"Impact",n,1,rate,false);
+        clip.SetData(pcm,0);
+        return clip;
+    }
+    void Sound(AudioClip clip,float volume){
+        if(!muted && clip) speaker.PlayOneShot(clip,volume);
+    }
+    IEnumerator Puncture(Vector3 entry,Vector3 exit,Vector3 axis,float power){
+        var flash=Art.Part(transform,"Flash",PrimitiveType.Sphere,"FFF6A1");
+        flash.position=entry-axis*.045f;
+        float radius=Balance.BoreRadius(power);
+        var ripple=flash.gameObject.AddComponent<LineRenderer>();
+        ripple.sharedMaterial=Art.Paint("FFC54A");
+        ripple.useWorldSpace=true;ripple.loop=true;ripple.positionCount=28;
+        ripple.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        var spin=Quaternion.LookRotation(axis);
+        var rays=new Vector3[ripple.positionCount];
+        for(int i=0;i<rays.Length;i++){
+            float a=i*Mathf.PI*2/rays.Length;
+            rays[i]=spin*new Vector3(Mathf.Cos(a),Mathf.Sin(a),0);
+        }
+        var chips=new Transform[30];
+        var jets=new Vector3[chips.Length];
+        var grain=level==3?"B3D3CF":level==4?"CDAEAB":"FAD699";
+        for(int i=0;i<6;i++){
+            Vector3 side=rays[i*4];
+            var stone=Art.Part(transform,"Spall",PrimitiveType.Cube,grain,true);
+            stone.gameObject.layer=2;
+            stone.position=exit+axis*.28f+side*radius*.51f;
+            stone.localScale=new Vector3(.33f,.21f,.26f)*Random.Range(.67f,1.13f);
+            var body=stone.gameObject.AddComponent<Rigidbody>();
+            body.mass=.065f;
+            body.linearVelocity=axis*(2.6f+power*4)+side*Random.Range(1.4f,4.1f)+Vector3.up*1.8f;
+            body.angularVelocity=Random.onUnitSphere*9;
+            Destroy(stone.gameObject,1.65f);
+        }
+        for(int i=0;i<chips.Length;i++){
+            chips[i]=Art.Part(transform,"Chip",PrimitiveType.Cube,i%4==0?"FFC54A":grain);
+            Vector3 spread=Vector3.ProjectOnPlane(Random.onUnitSphere,axis);
+            jets[i]=spread*Random.Range(1.1f,2.35f)+axis*(i<12?-.95f:Random.Range(1.25f,3.15f))*(.6f+power*.5f);
+            chips[i].rotation=Quaternion.LookRotation(jets[i]);
+        }
+        for(float t=0;t<1;t+=Time.deltaTime/.41f){
+            float pulse=Mathf.Clamp01(t*1.8f);
+            flash.localScale=Vector3.one*(radius*1.9f*Mathf.Clamp01(1-t*3.4f));
+            ripple.startWidth=ripple.endWidth=.115f*(1-pulse);
+            for(int j=0;j<rays.Length;j++)
+                ripple.SetPosition(j,entry-axis*.15f+rays[j]*radius*(.54f+1.75f*pulse));
+            for(int i=0;i<chips.Length;i++){
+                float f=i<12?t:Mathf.Clamp01((t-.08f)/.92f);
+                chips[i].position=(i<12?entry:exit)+jets[i]*f-Vector3.up*f*f*.78f;
+                chips[i].localScale=new Vector3(.145f,.13f,i%4==0?.65f:.23f)*(1-f);
+            }
+            yield return null;
+        }
+        Destroy(flash.gameObject);
+        foreach(var chip in chips)Destroy(chip.gameObject);
+    }
+}
+}

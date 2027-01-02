@@ -138,6 +138,7 @@ public partial class Diorama {
             if(detail++<4)Shatter(b,p,force,big?5:3.5f);
             else if(!b.falling)CityFall(b,force);
         }
+        BreakUnderRoof(main,p,push,big?4:1,big?1.45f:1);
         if(main)Damage(main,hit.collider);
         foreach(var col in Physics.OverlapSphere(p,(big?14:7)*BlastScale,1)){
             if(col==hit.collider||!col.TryGetComponent<Block>(out var b))continue;

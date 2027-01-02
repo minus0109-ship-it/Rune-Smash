@@ -45,6 +45,7 @@ public partial class Diorama {
             Batch(t);
             float high=r*2.3f;
             var tip=Member(Turned(r*1.23f,.14f,high,observatory?Patina:"t253C69",16),V(x,y+height+high/2,z),"Spire",default,body);
+            roofWalls[tip]=new[]{body};
             for(int i=0;i<5;i++)Rod(tip.transform,V(0,high*(i*.19f-.49f),0),r*1.25f*(1-i*.18f),.19f,i==0?Brass:Slate);
             Rod(tip.transform,V(0,high/2+.81f,0),.11f,2.5f,Brass);
             Bar(tip.transform,V(1.16f,high/2+1.55f,0),V(2.34f,1.34f,.14f),Carmine);

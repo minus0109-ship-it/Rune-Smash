@@ -130,8 +130,9 @@ public partial class Diorama {
     }
     string ExhibitHelp(){
         if(!FreePlay)return "우클릭   회전·높이     /     휠   확대     /     가운데 버튼   이동     /     E   작동 시연     /     드래그   베기";
+        if(mana<5&&spareBombs>0)return useSpells?$"무료 폭탄 {spareBombs}개 남음   ·   건물을 클릭해 설치하세요":$"무료 폭탄 {spareBombs}개 남음   ·   Q로 기본 마법 전환";
         if(mana<5)return "마나 소진    ·    B 강화에서 마나 회복    /    R 도시 복원    ·    포인트와 강화 유지";
-        if(useSpells)return mode==Mode.Aim?$"발사각 {sling.pitch:F0}°    ·    휠로 각도 조절    ·    우클릭 취소":"클릭 폭탄 30  ·  강화 15  ·  드래그 베기 15  ·  길게 당겨 투창 20   ·   Q 운석";
+        if(useSpells)return mode==Mode.Aim?$"발사각 {sling.pitch:F0}°    ·    휠로 각도 조절    ·    우클릭 취소":$"클릭 폭탄 {(spareBombs>0?"무료":"30")}  ·  강화 15  ·  드래그 베기 15  ·  길게 당겨 투창 20   ·   Q 운석";
         if(shower)return "유성우   /   드래그로 다섯 발의 경로를 정하세요";
         if(level==RoyalId)return "별이 지는 왕도    /    Alt 드래그로 천문탑을 다리 쪽으로 쓰러뜨리세요    ·    Q 마법    ·    B 강화";
         return Time.unscaledTime-entered<8?"황혼의 운하 도시     /     누른 채 이동해 연사    ·    Shift 대운석    ·    Alt 방향    ·    Q 마법    ·    R 복원":"";

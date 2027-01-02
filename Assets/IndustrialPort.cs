@@ -79,12 +79,14 @@ public partial class Diorama {
             float x=50+i*3.62f;
             var roof=Board(V(x,11,33),V(4.09f,.58f,15),Slate,"Sawtooth "+i,null,Q(0,0,27));
             bays.Add(roof);
+            var piers=roofWalls[roof]=new Block[2];
             var t=roof.transform;
             for(int k=-4;k<=4;k++)Bar(t,V(0,.315f,k*1.72f),V(4.1f,.08f,.08f),Iron,default,0);
             Bar(t,V(1.29f,-1.09f,0),V(.16f,1.79f,14.96f),"i719BA0",Q(0,0,-27));
             Batch(t);
             for(int s=-1;s<=1;s+=2){
                 var pier=Board(V(x,5.7f,33+s*7.17f),V(3.56f,8.4f,.61f),Brick,"Kiln wall");
+                piers[s<0?0:1]=pier;
                 // The brick gable follows its wall if the sawtooth panel folds.
                 var gable=Shape("kiln gable",Brick,f=>{
                     Vector3 a=V(-1.79f,4.15f,-.28f),b=V(1.79f,4.15f,-.28f),c=V(1.79f,5.96f,-.28f);
@@ -118,7 +120,10 @@ public partial class Diorama {
             float z=j==0?42:30;
             var barn=Board(V(x,4.7f,z),V(8,6.4f,10),Brick,"Warehouse");
             MillWindow(barn.transform,0,0,-5.1f,4.1f,4.7f);
-            for(int s=-1;s<=1;s+=2)Board(V(x+s*2.1f,8.94f,z),V(4.8f,.45f,10.9f),Slate,"Warehouse roof",barn,Q(0,0,-24*s));
+            for(int s=-1;s<=1;s+=2){
+                var ridge=Board(V(x+s*2.1f,8.94f,z),V(4.8f,.45f,10.9f),Slate,"Warehouse roof",barn,Q(0,0,-24*s));
+                roofWalls[ridge]=new[]{barn};
+            }
         }
     }
     void MillWindow(Transform t,float x,float y,float z,float w,float h){

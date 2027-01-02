@@ -1,0 +1,30 @@
+{
+  "id": "test-house",
+  "revision": 1,
+  "format": 1,
+  "structures": [
+    {
+      "id": "porch",
+      "name": "Trial porch",
+      "at": [0, 0, 0],
+      "value": 1000,
+      "parts": [
+        {"id": "pillarL", "at": [-2, 1.5, 0], "size": [0.6, 3, 0.6], "color": "F2C387", "role": "support", "mass": 3, "share": 0.25, "anchored": true},
+        {"id": "pillarR", "at": [2, 1.5, 0], "size": [0.6, 3, 0.6], "color": "F2C387", "role": "support", "mass": 3, "share": 0.25, "anchored": true},
+        {"id": "wall", "at": [0, 0.6, 0], "size": [3.4, 1.2, 0.3], "color": "F5CF98", "role": "wall", "mass": 4, "share": 0.1, "anchored": true},
+        {"id": "beam", "at": [0, 3.2, 0], "size": [5, 0.4, 0.8], "color": "8F532E", "role": "beam", "mass": 4, "share": 0.2},
+        {"id": "roofA", "at": [0, 3.7, -0.6], "size": [5.4, 0.2, 1.5], "turn": [-30, 0, 0], "color": "AD3E25", "role": "roof", "mass": 3, "share": 0.1},
+        {"id": "roofB", "at": [0, 3.7, 0.6], "size": [5.4, 0.2, 1.5], "turn": [30, 0, 0], "color": "AD3E25", "role": "roof", "mass": 3, "share": 0.1}
+      ],
+      "bonds": [
+        {"a": "pillarL", "b": "beam", "at": [-2, 3, 0], "strength": 40},
+        {"a": "pillarR", "b": "beam", "at": [2, 3, 0], "strength": 40},
+        {"a": "wall", "b": "pillarL", "at": [-1.7, 0.6, 0], "strength": 30},
+        {"a": "wall", "b": "pillarR", "at": [1.7, 0.6, 0], "strength": 30},
+        {"a": "beam", "b": "roofA", "at": [0, 3.5, -0.4], "strength": 25},
+        {"a": "beam", "b": "roofB", "at": [0, 3.5, 0.4], "strength": 25},
+        {"a": "roofA", "b": "roofB", "at": [0, 4.1, 0], "strength": 20}
+      ]
+    }
+  ]
+}

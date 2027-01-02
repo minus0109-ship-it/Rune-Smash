@@ -15,6 +15,26 @@ public partial class Diorama {
         Make(root,mesh,default,default,"Fittings");
     }
     readonly List<(Block a,Block b,Block left,Block right)> spans=new();
+    // Direct hits transfer through the roof truss, even when the roof blocks the blast ray.
+    readonly Dictionary<Block,Block[]> roofWalls=new();
+    void BreakUnderRoof(Block roof,Vector3 hit,Vector3 push,int limit,float power){
+        if(!roof||roof.falling||!roofWalls.TryGetValue(roof,out var walls))return;
+        for(int n=0;n<limit;n++){
+            Block nearest=null;
+            Vector3 at=default;
+            float best=float.PositiveInfinity;
+            foreach(var wall in walls){
+                if(!wall||wall.falling||!wall.gameObject.activeSelf||wall.suspended)continue;
+                Vector3 p=wall.GetComponent<Collider>().ClosestPoint(hit);
+                float d=(hit-p).sqrMagnitude;
+                if(d<best){best=d;at=p;nearest=wall;}
+            }
+            if(!nearest)break;
+            var outward=Vector3.ProjectOnPlane(nearest.transform.position-roof.transform.position,Vector3.up).normalized;
+            if(nearest==clockBody){TipStack(nearest,push);break;}
+            Shatter(nearest,at,(outward*4+push*3+Vector3.up*1.6f)*power,3.4f*power);
+        }
+    }
     void Row(float x,float z,int count,int variant,bool shop=false,float floor=1.2f){
         const float width=5.38f;
         Block previous=null;
@@ -27,8 +47,10 @@ public partial class Diorama {
             var left=previous?previous:Board(V(u-width/2,floor+h/2,z),V(.32f,h,6.06f),c,"Party wall");
             var right=Board(V(u+width/2,floor+h/2,z),V(.32f,h,6.06f),c,"Party wall");
             previous=right;
+            var fronts=new Block[2];
             for(int s=-1;s<=1;s+=2){
                 var facade=Board(V(u,floor+h/2,z+s*3),V(width-.32f,h,.31f),c,"Brick frontage",null,Q(0,s==-1?0:180,0));
+                fronts[s<0?0:1]=facade;
                 TrimKit(facade.transform,$"front{style}/{shop}/{h}",t=>{
                     for(int k=-1;k<=1;k++)for(int l=0;l<2;l++){
                         bool door=l==0&&k==style-1;
@@ -57,6 +79,7 @@ public partial class Diorama {
             Block earlier=null;
             for(int s=-1;s<=1;s+=2){
                 var roof=Board(V(u,floor+h+.83f,z+1.61f*s),V(5.35f,.29f,3.83f),tile,"Slate pitch",null,Q(s*29,0,0));
+                roofWalls[roof]=new[]{fronts[s<0?0:1],left,right,fronts[s<0?1:0]};
                 if(s<0)earlier=roof;else spans.Add((left,right,earlier,roof));
                 TrimKit(roof.transform,$"slate{style}/{s}/{tile}/{shop}",t=>{
                     for(int k=0;k<6;k++)Bar(t,V(0,.162f,-1.58f+.62f*k),V(5.36f,.045f,.092f),tile,default,0);
@@ -107,7 +130,10 @@ public partial class Diorama {
             }
         }
         Batch(hall.transform);
-        for(int s=-1;s<=1;s+=2)Board(V(-23,10.15f,22+s*2.09f),V(17.7f,.47f,4.84f),"tAC4832","Ridge",hall,Q(s*27,0,0));
+        for(int s=-1;s<=1;s+=2){
+            var ridge=Board(V(-23,10.15f,22+s*2.09f),V(17.7f,.47f,4.84f),"tAC4832","Ridge",hall,Q(s*27,0,0));
+            roofWalls[ridge]=new[]{hall};
+        }
         clockBody=Board(V(-23,11.1f,15.72f),V(4.56f,19.8f,4.64f),"sEDD6A0","Belfry");
         for(int i=0;i<4;i++){
             var q=Q(0,i*90,0);
@@ -125,6 +151,7 @@ public partial class Diorama {
         bellLoad=Member(Turned(1.25f,.48f,1.83f,Brass,20),V(-23,21.96f,15.72f),"Clock bell",default,clockBody);
         Rod(bellLoad.transform,V(0,-.79f,0),1.34f,.19f,Bronze);
         var roof=Member(Turned(2.76f,2.53f,.48f,Patina,24),V(-23,23.04f,15.72f),"Copper cupola",default,clockBody);
+        roofWalls[roof]=new[]{clockBody};
         CrownDome(roof.transform,2.56f,2.34f,Patina);
         for(int k=0;k<8;k++){
             Rod(roof.transform,Rad(45*k,1.91f)-Vector3.up, .22f,2.08f,Stone);

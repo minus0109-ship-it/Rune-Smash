@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "map": "hill-village",
+  "revision": 2,
+  "structures": [
+    {
+      "id": "tower",
+      "value": 3000,
+      "parts": [
+        {"id": "course0", "share": 0.16, "mass": 18},
+        {"id": "course1", "share": 0.16, "mass": 18},
+        {"id": "course2", "share": 0.16, "mass": 18},
+        {"id": "course3", "share": 0.16, "mass": 18},
+        {"id": "course4", "share": 0.16, "mass": 18},
+        {"id": "cornice", "share": 0.05, "mass": 4},
+        {"id": "spire", "share": 0.15, "mass": 5}
+      ],
+      "bonds": [
+        {"id": "course4~cornice", "strength": 50},
+        {"id": "cornice~spire", "strength": 40}
+      ]
+    },
+    {
+      "id": "house",
+      "value": 1000,
+      "parts": [
+        {"id": "front", "share": 0.12, "mass": 5},
+        {"id": "back", "share": 0.12, "mass": 5},
+        {"id": "left", "share": 0.12, "mass": 4},
+        {"id": "right", "share": 0.12, "mass": 4},
+        {"id": "roofA", "share": 0.2, "mass": 4},
+        {"id": "roofB", "share": 0.2, "mass": 4},
+        {"id": "tie", "share": 0.12, "mass": 2},
+        {"id": "chimney", "share": 0, "mass": 1.5}
+      ],
+      "bonds": []
+    },
+    {
+      "id": "barn",
+      "value": 1200,
+      "parts": [
+        {"id": "front", "share": 0.13, "mass": 5},
+        {"id": "back", "share": 0.13, "mass": 5},
+        {"id": "left", "share": 0.13, "mass": 4},
+        {"id": "right", "share": 0.13, "mass": 4},
+        {"id": "roofA", "share": 0.24, "mass": 4},
+        {"id": "roofB", "share": 0.24, "mass": 4},
+        {"id": "door", "share": 0, "mass": 1}
+      ],
+      "bonds": []
+    }
+  ]
+}

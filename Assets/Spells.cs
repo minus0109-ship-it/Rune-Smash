@@ -164,7 +164,8 @@ public partial class Diorama {
             if(b.level==3||!Pay(Balance.Upgrade))return;
             b.level++;b.until=Time.time+Balance.Fuse;return;
         }
-        if(!Pay(Balance.Bomb))return;
+        if(FreePlay&&spareBombs>0)spareBombs--;
+        else if(!Pay(Balance.Bomb))return;
         if(!shellPaint){
             shellPaint=new Material(Resources.Load<Shader>("BombShell"));
             firePaint=new Material(Resources.Load<Shader>("HeartGlow"));
@@ -190,9 +191,10 @@ public partial class Diorama {
             if(!b.t){bombs.RemoveAt(i);continue;}
             Glow(b,b.until-Time.time);
             if(Time.time<b.until)continue;
+            var host=b.t.parent?b.t.parent.GetComponent<Block>():null;
             Vector3 p=b.t.position;Destroy(b.t.gameObject);bombs.RemoveAt(i);Burst(p,"FFC54A",26);
             Sound(impactSound,1);
-            ExplodeAt(p,b.level);
+            ExplodeAt(p,b.level,host);
             if(FreePlay&&ranks[3]>0)StartCoroutine(Echo(p,b.level,ranks[3]));
         }
     }
@@ -204,15 +206,20 @@ public partial class Diorama {
             ExplodeAt(next,tier);
         }
     }
-    void ExplodeAt(Vector3 p,int tier){
+    void ExplodeAt(Vector3 p,int tier,Block host=null){
+            float radius=BombRadius(tier),power=BombForce;
+            if(FreePlay){
+                StartCoroutine(FlashAt(p,radius));
+                BreakUnderRoof(host,p,Vector3.zero,radius>=5?3:1,power);
+            }
             var walls=new HashSet<int>();
-            foreach(var c in Physics.OverlapSphere(p,1+tier,1)){
+            foreach(var c in Physics.OverlapSphere(p,radius,1)){
                 var part=c.GetComponent<Block>();
                 if(part&&part.wall>=0)walls.Add(part.wall);
                 if(!part)continue;
-                float strength=1-Mathf.Clamp01(Vector3.Distance(p,c.ClosestPoint(p))/(1+tier))*.52f;
+                float strength=1-Mathf.Clamp01(Vector3.Distance(p,c.ClosestPoint(p))/radius)*.52f;
                 Vector3 impulse=((c.bounds.center-p).normalized+Vector3.up*.33f)*(3+tier*2)*strength;
-                Shatter(part,p,impulse,3+tier);
+                Shatter(part,p,impulse*power,(3+tier)*power);
             }
             foreach(int id in walls)Settle(id);
     }

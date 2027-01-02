@@ -1,0 +1,9 @@
+{
+    "name": "RuneSmash.Game",
+    "rootNamespace": "RuneSmash.Game",
+    "references": [
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "autoReferenced": false
+}

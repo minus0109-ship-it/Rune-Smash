@@ -1,0 +1,7 @@
+{
+    "name": "RuneSmash.Game.Editor",
+    "rootNamespace": "RuneSmash.Game",
+    "references": ["RuneSmash.Game"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
